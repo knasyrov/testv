@@ -1,4 +1,6 @@
 class UsersController < ApplicationController
+  #require_authentication
+  skip_before_action :authenticate_user, only: [ :create ]
   before_action :set_user, only: %i[ show update destroy ]
 
   def index
@@ -12,6 +14,7 @@ class UsersController < ApplicationController
   end
 
   def create
+=begin
     @user = User.new(user_params)
 
     if @user.save
@@ -19,6 +22,24 @@ class UsersController < ApplicationController
     else
       render json: @user.errors, status: :unprocessable_content
     end
+=end
+    Rails.logger.debug "Params: #{params.inspect}"
+    user = User.new(user_params)
+
+    if user.save
+      token = JsonWebToken.encode(user_id: user.id)
+
+      render json: user,
+             serializer: UserSerializer,
+             meta: { token: token },
+             status: :created
+    else
+      render json: { errors: user.errors.full_messages }, status: :unprocessable_entity
+    end
+  end
+
+  def me
+    render json: @current_user, serializer: UserSerializer
   end
 
   def update
