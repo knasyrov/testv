@@ -1,0 +1,40 @@
+version: '3.5'
+
+services:
+
+  db:
+    container_name: postgres_container
+    image: postgres
+    environment:
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-postgres}
+      POSTGRES_USER: ${PG_USER:-changeme}
+      PGDATA: /data/postgres
+    volumes:
+      - postgres:/data/postgres
+    ports:
+      - "${PG_PORT:-5432}:5432"
+    networks:
+      - net_testv_postgres
+    restart: unless-stopped
+
+  web:
+    build: .
+    ports:
+      - "3000:3000"
+    tty: true
+    restart: always
+    networks:
+      - net_testv_postgres
+      - global
+    depends_on:
+      - db
+
+networks:
+  net_testv_postgres:
+    internal: true
+  global:
+    driver: bridge
+
+volumes:
+  postgres:
+ 
